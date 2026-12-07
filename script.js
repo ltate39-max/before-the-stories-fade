@@ -1,8 +1,8 @@
 const stories = {
   alaska: {
     chapter: "Chapter 01 · Minnesota to Alaska",
-    title: "The Long Walk North",
-    copy: "This chapter will begin with the question Leslie has carried for years: Why Alaska? His recorded answer can become the thread connecting a map, photographs, memories, and the details of the journey he can still recall."
+    title: "Alaska Adventure",
+    copy: "My dad’s memories of his Alaska adventure, preserved in his own voice."
   },
   vietnam: {
     chapter: "Chapter 02 · Vietnam",
@@ -43,9 +43,11 @@ document.querySelectorAll(".story-button").forEach((button) => {
     dialogTitle.textContent = story.title;
     dialogCopy.textContent = story.copy;
     const hasRecording = button.dataset.story === "storyteller";
+    const hasAlaska = button.dataset.story === "alaska";
+    document.querySelector("#alaskaRecording").hidden = !hasAlaska;
     document.querySelector("#storyRecording").hidden = !hasRecording;
-    document.querySelector("#storyAudioComing").hidden = hasRecording;
-    document.querySelector("#storyPhotoPlaceholder").hidden = hasRecording;
+    document.querySelector("#storyAudioComing").hidden = hasRecording || hasAlaska;
+    document.querySelector("#storyPhotoPlaceholder").hidden = hasRecording || hasAlaska;
     dialog.showModal();
   });
 });
@@ -241,3 +243,14 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 
 document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+
+const galleryDialog=document.querySelector('#galleryDialog');
+const galleryLinks=[...document.querySelectorAll('.gallery-link')];
+let galleryActive=0;let galleryVisible=galleryLinks;
+const galleryPrev=document.querySelector('#galleryPrev'),galleryNext=document.querySelector('#galleryNext');
+function showGalleryPhoto(){const link=galleryVisible[galleryActive];const img=document.querySelector('#galleryFull');img.src=link.href;img.alt=link.dataset.caption;document.querySelector('#galleryCaption').textContent=link.dataset.caption;document.querySelector('#galleryCount').textContent=`${galleryActive+1} / ${galleryVisible.length}`;galleryPrev.disabled=galleryActive===0;galleryNext.disabled=galleryActive===galleryVisible.length-1;}
+function moveGallery(delta){const next=galleryActive+delta;if(next>=0&&next<galleryVisible.length){galleryActive=next;showGalleryPhoto();}}
+galleryLinks.forEach(link=>link.addEventListener('click',e=>{if(!galleryDialog.showModal)return;e.preventDefault();galleryActive=galleryVisible.indexOf(link);showGalleryPhoto();galleryDialog.showModal();}));
+document.querySelector('#galleryClose').addEventListener('click',()=>galleryDialog.close());galleryPrev.addEventListener('click',()=>moveGallery(-1));galleryNext.addEventListener('click',()=>moveGallery(1));galleryDialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();moveGallery(-1);}if(e.key==='ArrowRight'){e.preventDefault();moveGallery(1);}});galleryDialog.addEventListener('click',e=>{if(e.target===galleryDialog)galleryDialog.close();});
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{const filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.querySelectorAll('.gallery-group').forEach(g=>g.hidden=filter!=='All'&&g.dataset.group!==filter);galleryVisible=galleryLinks.filter(l=>!l.closest('.gallery-group').hidden);}));
+const storyVideo=document.querySelector('#storyVideo');const storyAudio=document.querySelector('#storyAudio');storyVideo.addEventListener('play',()=>storyAudio.pause());storyAudio.addEventListener('play',()=>storyVideo.pause());dialog.addEventListener('close',()=>storyVideo.pause());
